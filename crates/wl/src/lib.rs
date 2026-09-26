@@ -405,6 +405,15 @@ struct PaneDrag {
     moved: bool,
 }
 
+/// Largest movement accepted from one pointer sample, in parent-surface pixels.
+/// A grab re-delivered in the wrong coordinate space jumps by thousands of pixels.
+/// A real sample stays well under this.
+const MAX_PANE_DRAG_STEP: i32 = 1024;
+
+fn pane_drag_step_ok(dx: i32, dy: i32) -> bool {
+    dx.abs() <= MAX_PANE_DRAG_STEP && dy.abs() <= MAX_PANE_DRAG_STEP
+}
+
 #[derive(Clone, Copy, Debug)]
 struct PaneResize {
     /// Pointer position in parent-surface coordinates when the press began.
@@ -429,6 +438,8 @@ struct PlaylistWin {
     width: i32,
     height: i32,
     drag: Option<PaneDrag>,
+    /// Pane position at the left-button press, so a close click can undo a bogus drag.
+    gesture_origin: Option<panes::Point>,
     resize: Option<PaneResize>,
     /// The last bare title-bar click, for double-click windowshade toggling. Button clicks and moves
     /// do not participate.
@@ -467,6 +478,8 @@ struct EqualizerWin {
     fb: Framebuffer,
     position: panes::Point,
     drag: Option<PaneDrag>,
+    /// Pane position at the left-button press, so a close click can undo a bogus drag.
+    gesture_origin: Option<panes::Point>,
     title_last_click: Option<Instant>,
     /// A detected title-bar double-click waiting for its release; the toggle is deferred to the
     /// release so a quick click-then-drag still drags.
@@ -1719,12 +1732,27 @@ impl App {
             fb,
             position: self.equalizer_position,
             drag: None,
+            gesture_origin: None,
             title_last_click: None,
             shade_on_release: false,
         });
         self.state.eq_open = true;
         self.redraw();
         self.redraw_equalizer();
+    }
+
+    /// Put the equalizer back where the button press started. A close click can be
+    /// delivered with a bogus motion delta and would otherwise save that jump.
+    fn restore_equalizer_gesture_origin(&mut self) {
+        let Some(origin) = self.equalizer.as_ref().and_then(|eq| eq.gesture_origin) else {
+            return;
+        };
+        self.equalizer_position = origin;
+        if let Some(eq) = &mut self.equalizer {
+            eq.position = origin;
+            eq.subsurface.set_position(origin.x, origin.y);
+        }
+        self.window.wl_surface().commit();
     }
 
     fn close_equalizer(&mut self) {
@@ -1820,7 +1848,10 @@ impl App {
         if let Some(action) = outcome.action {
             match action {
                 equalizer::Action::SetShade(shaded) => self.set_equalizer_shade(shaded),
-                equalizer::Action::Close => self.close_equalizer(),
+                equalizer::Action::Close => {
+                    self.restore_equalizer_gesture_origin();
+                    self.close_equalizer();
+                }
                 equalizer::Action::Presets => self.open_equalizer_presets_menu(),
             }
         }
@@ -2354,6 +2385,7 @@ impl App {
             width: w,
             height: h,
             drag: None,
+            gesture_origin: None,
             resize: None,
             title_last_click: None,
             shade_on_release: false,
@@ -2364,6 +2396,20 @@ impl App {
         self.state.pl_open = true;
         self.redraw(); // relight the PL button on the main window
         self.redraw_playlist();
+    }
+
+    /// Put the playlist back where the button press started. A close click can be
+    /// delivered with a bogus motion delta and would otherwise save that jump.
+    fn restore_playlist_gesture_origin(&mut self) {
+        let Some(origin) = self.playlist.as_ref().and_then(|pl| pl.gesture_origin) else {
+            return;
+        };
+        self.pl_position = origin;
+        if let Some(pl) = &mut self.playlist {
+            pl.position = origin;
+            pl.subsurface.set_position(origin.x, origin.y);
+        }
+        self.window.wl_surface().commit();
     }
 
     /// Close the playlist pane and dim the PL button.
@@ -2471,6 +2517,9 @@ impl App {
                 }
             }
             PointerEventKind::Press { button, .. } if *button == BTN_LEFT => {
+                if let Some(eq) = &mut self.equalizer {
+                    eq.gesture_origin = Some(eq.position);
+                }
                 let outcome = equalizer::on_press(&mut self.equalizer_state, hx, hy);
                 // Title-bar and dead-area presses both arm a pane drag; only a title-bar press
                 // takes part in the double-click shade toggle, and that toggle is deferred to the
@@ -2515,6 +2564,11 @@ impl App {
                     };
                     let dx = pointer.x - drag.press.x;
                     let dy = pointer.y - drag.press.y;
+                    let step_x = drag.origin.x + dx - current.x;
+                    let step_y = drag.origin.y + dy - current.y;
+                    if !pane_drag_step_ok(step_x, step_y) {
+                        return;
+                    }
                     if drag.moved || hit::exceeds_move_threshold(dx, dy) {
                         drag.moved = true;
                         let template = self.equalizer_rect();
@@ -2594,6 +2648,9 @@ impl App {
                 else {
                     return;
                 };
+                if let Some(pl) = &mut self.playlist {
+                    pl.gesture_origin = Some(pl.position);
+                }
                 match pledit::region_at(&self.playlist_state, width, height, x, y) {
                     pledit::Region::TitleButton(button) => {
                         self.playlist_state.pressed_title = Some(button);
@@ -2750,6 +2807,11 @@ impl App {
                     };
                     let dx = pointer.x - drag.press.x;
                     let dy = pointer.y - drag.press.y;
+                    let step_x = drag.origin.x + dx - current.x;
+                    let step_y = drag.origin.y + dy - current.y;
+                    if !pane_drag_step_ok(step_x, step_y) {
+                        return;
+                    }
                     if drag.moved || hit::exceeds_move_threshold(dx, dy) {
                         drag.moved = true;
                         let proposed = panes::Rect {
@@ -2872,7 +2934,10 @@ impl App {
                 }
                 match pressed {
                     pledit::TitleButton::Shade => self.toggle_playlist_shade(),
-                    pledit::TitleButton::Close => self.close_playlist(),
+                    pledit::TitleButton::Close => {
+                        self.restore_playlist_gesture_origin();
+                        self.close_playlist();
+                    }
                 }
             }
             PointerEventKind::Leave { .. } => {
@@ -4961,6 +5026,14 @@ mod tests {
         let routed = route_grab(None, Pane::Equalizer, &motion());
         assert_eq!(routed.target, Pane::Equalizer);
         assert_eq!(routed.grab, None);
+    }
+
+    #[test]
+    fn a_pane_drag_rejects_a_coordinate_space_jump() {
+        assert!(pane_drag_step_ok(40, -12));
+        assert!(pane_drag_step_ok(MAX_PANE_DRAG_STEP, 0));
+        assert!(!pane_drag_step_ok(0, 2496));
+        assert!(!pane_drag_step_ok(-7393, 13117));
     }
 
     #[test]

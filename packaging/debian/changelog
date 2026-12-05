@@ -9,7 +9,7 @@ xubamp (0.2.11-1) resolute; urgency=medium
     skipped, and the audio-only guard still applies, so a mixed drop adds only
     the playable files.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Thu, 30 Jul 2026 12:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Thu, 30 Jul 2026 12:00:00 +0000
 
 xubamp (0.2.10-1) resolute; urgency=medium
 
@@ -19,7 +19,7 @@ xubamp (0.2.10-1) resolute; urgency=medium
     height; a face with taller metrics gets a smaller size rather than
     clipping.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Sat, 25 Jul 2026 22:30:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Sat, 25 Jul 2026 22:30:00 +0000
 
 xubamp (0.2.9-1) resolute; urgency=medium
 
@@ -28,7 +28,7 @@ xubamp (0.2.9-1) resolute; urgency=medium
     blank running time and an empty file-info box, and would not start.
   * IMA ADPCM WAV files decode, via Symphonia's adpcm codec.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Sat, 25 Jul 2026 21:45:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Sat, 25 Jul 2026 21:45:00 +0000
 
 xubamp (0.2.8-1) resolute; urgency=medium
 
@@ -45,7 +45,7 @@ xubamp (0.2.8-1) resolute; urgency=medium
     compositors that reroute pointer focus mid-drag, such as KWin.
   * Failing to find a Wayland compositor now explains what to do about it.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Sat, 25 Jul 2026 20:30:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Sat, 25 Jul 2026 20:30:00 +0000
 
 xubamp (0.2.7-1) resolute; urgency=medium
 
@@ -55,7 +55,7 @@ xubamp (0.2.7-1) resolute; urgency=medium
     playlist and the library.
   * Playlist resizing snaps to the classic 25x29 pixel segment grid.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Thu, 16 Jul 2026 18:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Thu, 16 Jul 2026 18:00:00 +0000
 
 xubamp (0.2.6-1) resolute; urgency=medium
 
@@ -63,7 +63,7 @@ xubamp (0.2.6-1) resolute; urgency=medium
     when they overflow the dialog.
   * Playlist scrollbar back 1px right, onto its original track position.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Thu, 16 Jul 2026 12:30:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Thu, 16 Jul 2026 12:30:00 +0000
 
 xubamp (0.2.5-1) resolute; urgency=medium
 
@@ -71,7 +71,7 @@ xubamp (0.2.5-1) resolute; urgency=medium
     reads with normal single spaces instead of wide monospace cells.
   * Playlist scrollbar nudged 1px left onto the skin's track groove.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Thu, 16 Jul 2026 11:30:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Thu, 16 Jul 2026 11:30:00 +0000
 
 xubamp (0.2.4-1) resolute; urgency=medium
 
@@ -80,14 +80,14 @@ xubamp (0.2.4-1) resolute; urgency=medium
     player), seconds flush against the recess edge. Tracks past 99 minutes
     grow a third minutes digit into the reserved hours space.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Thu, 16 Jul 2026 11:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Thu, 16 Jul 2026 11:00:00 +0000
 
 xubamp (0.2.3-1) resolute; urgency=medium
 
   * Pixel-exact placement of the playlist's selected/total readout and
     mini clock inside their skin recesses.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Thu, 17 Jul 2026 01:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Thu, 17 Jul 2026 01:00:00 +0000
 
 xubamp (0.2.2-1) resolute; urgency=medium
 
@@ -105,7 +105,7 @@ xubamp (0.2.2-1) resolute; urgency=medium
     now appears for those files.
   * Internal: dead-code audit applied; the workspace is clippy-clean.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Thu, 17 Jul 2026 00:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Thu, 17 Jul 2026 00:00:00 +0000
 
 xubamp (0.2.1-1) resolute; urgency=medium
 
@@ -113,7 +113,7 @@ xubamp (0.2.1-1) resolute; urgency=medium
     composer, genre, year, comment, file name, ...), not just the shown
     "artist - title" line.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Wed, 16 Jul 2026 23:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Wed, 16 Jul 2026 23:00:00 +0000
 
 xubamp (0.2.0-1) resolute; urgency=medium
 
@@ -127,7 +127,7 @@ xubamp (0.2.0-1) resolute; urgency=medium
   * Playlist totals over an hour read H:MM:SS, never overflow the
     bottom bar, and the bitmap font gained the missing '/' glyph.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Wed, 16 Jul 2026 22:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Wed, 16 Jul 2026 22:00:00 +0000
 
 xubamp (0.1.3-1) resolute; urgency=medium
 
@@ -137,7 +137,7 @@ xubamp (0.1.3-1) resolute; urgency=medium
     correct normal/fire/line styles (line paints the whole bar in one
     color), gapless thin bands, and the classic scope scale and colors.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Wed, 16 Jul 2026 20:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Wed, 16 Jul 2026 20:00:00 +0000
 
 xubamp (0.1.2-1) resolute; urgency=medium
 
@@ -148,7 +148,7 @@ xubamp (0.1.2-1) resolute; urgency=medium
     diagnostics.
   * Stale development branch removed; main carries every release.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Wed, 16 Jul 2026 18:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Wed, 16 Jul 2026 18:00:00 +0000
 
 xubamp (0.1.1-1) resolute; urgency=medium
 
@@ -167,7 +167,7 @@ xubamp (0.1.1-1) resolute; urgency=medium
   * A stopped deck shows a blank clock instead of 0:00; popup menus
     open without a pre-highlighted row.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Wed, 16 Jul 2026 16:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Wed, 16 Jul 2026 16:00:00 +0000
 
 xubamp (0.1.0-1) resolute; urgency=medium
 
@@ -185,10 +185,10 @@ xubamp (0.1.0-1) resolute; urgency=medium
     longer toggles windowshade instead of dragging.
   * New hotkeys: R, S, L, Ctrl+D, Alt+3.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Wed, 16 Jul 2026 12:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Wed, 16 Jul 2026 12:00:00 +0000
 
 xubamp (0.0.1-1) resolute; urgency=medium
 
   * Package xubamp for Ubuntu 26.04.
 
- -- Hector Oviedo <hector.ernesto.oviedo@gmail.com>  Tue, 14 Jul 2026 13:00:00 +0000
+ -- Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>  Tue, 14 Jul 2026 13:00:00 +0000

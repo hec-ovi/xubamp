@@ -156,7 +156,7 @@ Version: $package_version
 Section: sound
 Priority: optional
 Architecture: $architecture
-Maintainer: Hector Oviedo <hector.ernesto.oviedo@gmail.com>
+Maintainer: Hector Oviedo <157006875+hec-ovi@users.noreply.github.com>
 Installed-Size: $installed_size
 Depends: $depends
 Recommends: xdg-desktop-portal-gtk | xdg-desktop-portal-backend

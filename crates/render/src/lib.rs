@@ -171,7 +171,7 @@ pub fn compose_main_window(skin: &Skin, state: &hit::UiState) -> Framebuffer {
     // Song-title marquee: drawn from the skin's text.bmp font over the display panel. While a
     // volume/balance slider is being dragged it instead shows that value ("Volume: 78%",
     // "Balance: Center"/"Balance: 12% Left"), matching classic Winamp (verified against Webamp's
-    // marqueeUtils). Skins without text.bmp (the built-in default) show no marquee here.
+    // marqueeUtils). The built-in skin draws the same state with its own font below.
     if let Some(text) = &skin.text {
         match (&state.dragging, &state.notice) {
             (Some(hit::Slider::Volume), _) => {
@@ -306,6 +306,24 @@ pub fn compose_main_window(skin: &Skin, state: &hit::UiState) -> Framebuffer {
 /// so a real skin (sheets present) never reaches here.
 fn draw_base_fallbacks(fb: &mut Framebuffer, skin: &Skin, state: &hit::UiState) {
     const CYAN: [u8; 3] = [0, 216, 240];
+    // The built-in skin has no text.bmp. Draw the live track title in its panel, with the same
+    // temporary slider and platform notices that a skinned marquee displays.
+    if skin.text.is_none() {
+        match (&state.dragging, &state.notice) {
+            (Some(hit::Slider::Volume), _) => {
+                marquee::draw_fallback(fb, &format!("Volume: {}%", state.volume), 0);
+            }
+            (Some(hit::Slider::Balance), _) => {
+                marquee::draw_fallback(fb, &balance_readout(state.balance), 0);
+            }
+            (_, Some(notice)) => marquee::draw_fallback(fb, notice, 0),
+            _ => marquee::draw_fallback(
+                fb,
+                &state.title,
+                if state.scroll_title { state.marquee_offset } else { 0 },
+            ),
+        }
+    }
     // A held transport button: darken its footprint so the press is visible.
     if skin.cbuttons.is_none() {
         if let Some(id) = state.pressed {

@@ -7,6 +7,8 @@
 //! either edge is cut cleanly, matching the classic clipped display.
 
 use xubamp_skin::bmp::Image;
+use xubamp_skin::default_skin;
+use xubamp_skin::font;
 use xubamp_skin::sprites;
 use xubamp_skin::textfont::{self, ADVANCE};
 
@@ -59,6 +61,58 @@ pub fn advance_in(state: &mut UiState, width: i32) -> bool {
     let loop_w = loop_px_width(&state.title);
     state.marquee_offset = (state.marquee_offset + STEP_PX) % loop_w;
     true
+}
+
+/// Whether the built-in proportional font needs to scroll in its narrower title panel.
+pub fn fallback_is_scrolling(title: &str) -> bool {
+    font::text_width(title) > default_skin::TITLE_W as u32
+}
+
+/// Advance the built-in title by the usual marquee step, using its actual glyph widths.
+pub fn advance_fallback(state: &mut UiState) -> bool {
+    if !state.scroll_title || !fallback_is_scrolling(&state.title) {
+        state.marquee_offset = 0;
+        return false;
+    }
+
+    let loop_width = font::text_width(&state.title)
+        + font::text_width(SEPARATOR)
+        + 2;
+    state.marquee_offset = (state.marquee_offset + STEP_PX) % loop_width;
+    true
+}
+
+/// Draw a clipped title with the built-in font, repeating long titles across the seam.
+pub fn draw_fallback(fb: &mut Framebuffer, title: &str, offset: u32) {
+    if title.is_empty() {
+        return;
+    }
+
+    let left = default_skin::TITLE_X;
+    let right = left + default_skin::TITLE_W;
+    let y = 29;
+    let color = [0, 216, 240];
+
+    if !fallback_is_scrolling(title) {
+        font::draw_text_clipped(
+            &mut fb.rgba, fb.width, fb.height, left, y, title, color, left, right,
+        );
+        return;
+    }
+
+    let title_width = font::text_width(title) as i32 + 1;
+    let loop_width = title_width + font::text_width(SEPARATOR) as i32 + 1;
+    let start = left - offset as i32;
+
+    for copy in 0..2 {
+        let x = start + copy * loop_width;
+        font::draw_text_clipped(
+            &mut fb.rgba, fb.width, fb.height, x, y, title, color, left, right,
+        );
+        font::draw_text_clipped(
+            &mut fb.rgba, fb.width, fb.height, x + title_width, y, SEPARATOR, color, left, right,
+        );
+    }
 }
 
 /// Draw the title into the marquee strip of `fb`, sampling glyph cells from the skin's `sheet`
@@ -231,6 +285,25 @@ mod tests {
         };
         assert!(!advance(&mut short), "a fitting title does not scroll");
         assert_eq!(short.marquee_offset, 0, "offset is pinned back to zero");
+    }
+
+    #[test]
+    fn built_in_title_scrolls_at_its_proportional_width() {
+        let mut state = UiState {
+            title: "Artist - A long song title".to_owned(),
+            ..Default::default()
+        };
+        assert!(fallback_is_scrolling(&state.title));
+        assert!(advance_fallback(&mut state));
+        assert_eq!(state.marquee_offset, STEP_PX);
+
+        let mut fb = fb();
+        draw_fallback(&mut fb, &state.title, state.marquee_offset);
+        let left = default_skin::TITLE_X;
+        let right = left + default_skin::TITLE_W;
+        assert!((left..right).any(|x| px(&fb, x, 29)[3] != 0));
+        assert_eq!(px(&fb, left - 1, 29)[3], 0);
+        assert_eq!(px(&fb, right, 29)[3], 0);
     }
 
     #[test]

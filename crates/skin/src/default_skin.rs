@@ -27,6 +27,10 @@ const TRACK_BG: [u8; 3] = [7, 18, 26];
 const KNOB: [u8; 3] = [96, 156, 176];
 const BTN_FACE: [u8; 3] = [34, 62, 78];
 
+/// Writable title area inside the built-in skin's song panel.
+pub const TITLE_X: i32 = 113;
+pub const TITLE_W: i32 = 132;
+
 /// A tiny top-down RGBA8888 drawing surface used only to author the default skin.
 struct Canvas {
     w: u32,
@@ -203,15 +207,15 @@ pub fn default_skin() -> crate::Skin {
         c.raised(bx, 3, 7, 7);
     }
 
-    // Big time readout.
-    c.fill(24, 26, 62, 13, LCD_BG);
-    c.sunken(24, 26, 62, 13);
-    c.text(30, 29, "00:00", CYAN);
+    // Leave the classic clock slots clear for the live digits and status glyph.
+    c.fill(24, 23, 80, 19, LCD_BG);
+    c.sunken(24, 23, 80, 19);
+    c.fill(72, 29, 2, 2, CYAN_DIM);
+    c.fill(72, 34, 2, 2, CYAN_DIM);
 
     // Song-title marquee panel.
-    c.fill(92, 26, 158, 13, LCD_BG);
-    c.sunken(92, 26, 158, 13);
-    c.text(97, 29, "XUBAMP DEFAULT SKIN", CYAN_DIM);
+    c.fill(108, 26, 142, 13, LCD_BG);
+    c.sunken(108, 26, 142, 13);
 
     // Small stereo indicator.
     c.text(255, 29, "ST", CYAN_DIM);
@@ -253,13 +257,13 @@ pub fn default_skin() -> crate::Skin {
     button(&mut c, 108, Glyph::Next);
     button(&mut c, 136, Glyph::Eject);
 
-    // Equaliser / playlist toggles at the bottom right.
-    c.fill(219, 89, 22, 12, BTN_FACE);
-    c.raised(219, 89, 22, 12);
-    c.text(223, 91, "EQ", CYAN);
-    c.fill(242, 89, 22, 12, BTN_FACE);
-    c.raised(242, 89, 22, 12);
-    c.text(246, 91, "PL", CYAN);
+    // Equaliser and playlist labels occupy the same classic targets as real skins.
+    c.fill(219, 58, 22, 12, BTN_FACE);
+    c.raised(219, 58, 22, 12);
+    c.text(223, 60, "EQ", CYAN);
+    c.fill(242, 58, 22, 12, BTN_FACE);
+    c.raised(242, 58, 22, 12);
+    c.text(246, 60, "PL", CYAN);
 
     crate::Skin {
         main: Some(Image {

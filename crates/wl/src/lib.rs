@@ -1470,16 +1470,16 @@ impl App {
         }
         // The marquee steps on its OWN 100 ms clock, not once per redraw: the visualizer timer
         // redraws up to ~60 times a second, and stepping the title every frame would scroll it
-        // far too fast. Only skins with text.bmp render a marquee; the collapsed strip scrolls
-        // over its own narrower width.
-        if self.state.scroll_title
-            && self.skin.text.is_some()
-            && marquee::is_scrolling_in(&self.state.title, self.title_strip_width())
-        {
-            let strip_width = self.title_strip_width();
+        // far too fast. The built-in title uses its own proportional font and panel width.
+        if self.state.scroll_title && self.title_scrolls() {
             let elapsed = self.last_marquee.elapsed();
             if elapsed >= MARQUEE_TICK {
-                changed |= marquee::advance_in(&mut self.state, strip_width);
+                changed |= if self.skin.text.is_some() {
+                    let strip_width = self.title_strip_width();
+                    marquee::advance_in(&mut self.state, strip_width)
+                } else {
+                    marquee::advance_fallback(&mut self.state)
+                };
                 self.last_marquee = if elapsed < MARQUEE_TICK * 2 {
                     self.last_marquee + MARQUEE_TICK
                 } else {
@@ -1517,6 +1517,15 @@ impl App {
             xubamp_skin::sprites::SHADE_TITLE_W
         } else {
             xubamp_skin::sprites::MARQUEE_W
+        }
+    }
+
+    /// Whether the active skin's title needs to move across its visible strip.
+    fn title_scrolls(&self) -> bool {
+        if self.skin.text.is_some() {
+            marquee::is_scrolling_in(&self.state.title, self.title_strip_width())
+        } else {
+            !self.state.shade && marquee::fallback_is_scrolling(&self.state.title)
         }
     }
 
@@ -1599,10 +1608,7 @@ impl App {
             }
             if vis_changed {
                 VIS_SETTLE_TICK
-            } else if self.state.scroll_title
-                && self.skin.text.is_some()
-                && marquee::is_scrolling_in(&self.state.title, self.title_strip_width())
-            {
+            } else if self.state.scroll_title && self.title_scrolls() {
                 MARQUEE_TICK
             } else if self.state.status == hit::PlayStatus::Paused {
                 // Keep ticking on the blink beat so the paused clock actually blinks.

@@ -106,6 +106,22 @@ pub fn draw_text(
     text: &str,
     color: [u8; 3],
 ) {
+    draw_text_clipped(buf, stride_px, height_px, x, y, text, color, 0, stride_px as i32);
+}
+
+/// Draw the original font while confining ink to horizontal columns
+/// `[clip_left, clip_right)`. The framebuffer edges also clip the result.
+pub fn draw_text_clipped(
+    buf: &mut [u8],
+    stride_px: u32,
+    height_px: u32,
+    x: i32,
+    y: i32,
+    text: &str,
+    color: [u8; 3],
+    clip_left: i32,
+    clip_right: i32,
+) {
     let mut cx = x;
     for ch in text.chars() {
         let rows = glyph(ch);
@@ -117,7 +133,13 @@ pub fn draw_text(
                 }
                 let px = cx + col - first;
                 let py = y + row as i32;
-                if px < 0 || py < 0 || px as u32 >= stride_px || py as u32 >= height_px {
+                if px < clip_left
+                    || px >= clip_right
+                    || px < 0
+                    || py < 0
+                    || px as u32 >= stride_px
+                    || py as u32 >= height_px
+                {
                     continue;
                 }
                 let off = ((py as u32 * stride_px + px as u32) * 4) as usize;
@@ -205,6 +227,16 @@ mod tests {
         // Drawing off the right edge must not panic and must not wrap.
         draw_text(&mut b, w, h, 6, 0, "M", [1, 2, 3]);
         assert!(!on(&b, w, 0, 1), "no wrap into column 0");
+    }
+
+    #[test]
+    fn clipped_text_keeps_ink_inside_its_panel() {
+        let (w, h) = (16, 8);
+        let mut b = buf(w, h);
+        draw_text_clipped(&mut b, w, h, 2, 0, "MMMM", [10, 20, 30], 5, 11);
+        assert!((5..11).any(|x| on(&b, w, x, 0)));
+        assert!((0..5).all(|x| !on(&b, w, x, 0)));
+        assert!((11..w).all(|x| !on(&b, w, x, 0)));
     }
 
     #[test]
